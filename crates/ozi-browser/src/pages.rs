@@ -144,13 +144,10 @@ fn newtab(settings: &SettingsRef, user: &UserRef) -> String {
         .unwrap_or_default();
     let css = r#"
 body{min-height:100vh;overflow-x:hidden}
-.bg{position:fixed;inset:0;z-index:-1;overflow:hidden}
-.idle .bg i{animation-play-state:paused}
-.bg i{position:absolute;width:70vmax;height:70vmax;border-radius:50%;will-change:transform;animation:drift 34s ease-in-out infinite alternate}
-.bg i:nth-child(1){background:radial-gradient(circle,color-mix(in srgb,var(--accent) 40%,transparent) 0,transparent 62%);left:-25vmax;top:-32vmax}
-.bg i:nth-child(2){background:radial-gradient(circle,rgba(255,77,141,.26) 0,transparent 62%);right:-32vmax;top:-2vmax;animation-duration:42s;animation-delay:-9s}
-.bg i:nth-child(3){background:radial-gradient(circle,rgba(106,92,255,.26) 0,transparent 62%);left:12vmax;bottom:-42vmax;animation-duration:48s;animation-delay:-17s}
-@keyframes drift{to{transform:translate3d(9vmax,6vmax,0) scale(1.12)}}
+.bg{position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:radial-gradient(60vmax 60vmax at 8% 0%,color-mix(in srgb,var(--accent) 32%,transparent),transparent 70%),
+ radial-gradient(55vmax 55vmax at 100% 30%,rgba(255,77,141,.18),transparent 70%),
+ radial-gradient(60vmax 60vmax at 50% 110%,rgba(106,92,255,.18),transparent 70%)}
 .wrap{max-width:720px;margin:0 auto;padding:11vh 20px 40px;text-align:center}
 #clock{font-size:76px;font-weight:200;letter-spacing:-3px;line-height:1;animation:fadeUp .7s var(--ease) both}
 #greet{margin:8px 0 30px;color:var(--muted);font-size:17px;animation:fadeUp .7s var(--ease) .08s both}
@@ -181,7 +178,6 @@ document.getElementById('clock').textContent=('0'+h).slice(-2)+':'+('0'+d.getMin
 var g=h<5?'İyi geceler':h<12?'Günaydın':h<18?'İyi günler':'İyi akşamlar';
 document.getElementById('greet').textContent=g+' · '+d.toLocaleDateString('tr-TR',{{weekday:'long',day:'numeric',month:'long'}});}}
 tick();setInterval(tick,15000);
-document.addEventListener('visibilitychange',function(){{document.documentElement.classList.toggle('idle',document.hidden);}});
 var box=document.getElementById('tiles');
 SITES.forEach(function(s,i){{var a=document.createElement('a');a.className='tile';a.href=s.url;a.style.setProperty('--i',i);
 var av=document.createElement('div');av.className='av';av.style.background='linear-gradient(135deg,hsl('+hue(s.host)+',65%,52%),hsl('+((hue(s.host)+40)%360)+',65%,42%))';
@@ -195,7 +191,7 @@ window.addEventListener('keydown',function(e){{if(!e.ctrlKey&&!e.metaKey&&!e.alt
     let (tok, attr) = theme_parts();
     format!(
         "<!doctype html><html lang=tr{attr}><meta charset=utf-8><meta name=viewport content=\"width=device-width,initial-scale=1\"><title>Yeni sekme</title>\
-         <style>{tok}{STYLE}{css}</style><div class=bg><i></i><i></i><i></i></div>\
+         <style>{tok}{STYLE}{css}</style><div class=bg></div>\
          <div class=wrap><div id=clock></div><div id=greet></div>\
          <form id=f><input type=text id=q autofocus autocomplete=off placeholder=\"{first_e} ile ara ya da adres yaz\"><button type=submit>→</button></form>\
          <div class=hint>{second}</div><div class=tiles id=tiles></div>\

@@ -1882,8 +1882,19 @@ fn apply_render_env(setting: &str) {
             set("WEBKIT_DISABLE_DMABUF_RENDERER");
             set("WEBKIT_DISABLE_COMPOSITING_MODE");
         }
-        _ => set("WEBKIT_DISABLE_DMABUF_RENDERER"),
+        _ => {
+            set("WEBKIT_DISABLE_DMABUF_RENDERER");
+            // NVIDIA'nın kapalı kaynak sürücüsünde GPU birleştirme de animasyonları bozuyor:
+            // otomatik modda yazılımla (kararlı) çiz.
+            if nvidia_proprietary() {
+                set("WEBKIT_DISABLE_COMPOSITING_MODE");
+            }
+        }
     }
+}
+
+fn nvidia_proprietary() -> bool {
+    std::path::Path::new("/proc/driver/nvidia/version").exists()
 }
 
 fn main() {
